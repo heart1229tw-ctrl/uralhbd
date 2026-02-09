@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>致鋒生日也要被我逼！START！</title>
+
+<style>
+/* ===== 全站背景（楓之谷天空感 + Classic Blue） ===== */
+body {
+  font-family: "Helvetica", sans-serif;
+  background: linear-gradient(
+    180deg,
+    #0F4C81 0%,
+    #1B6CA8 50%,
+    #89CFF0 100%
+  );
+  text-align: center;
+  padding: 20px;
+  overflow: hidden;
+}
+
+/* ===== ✨ 星星動畫 ===== */
+.sparkle {
+  position: fixed;
+  top: -10px;
+  font-size: 18px;
+  animation: fallSparkle linear infinite;
+  pointer-events: none;
+}
+
+@keyframes fallSparkle {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* ===== 遊戲卡片 ===== */
+.card {
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 20px;
+  padding: 20px;
+  max-width: 420px;
+  margin: auto;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+  position: relative;
+  z-index: 2;
+}
+
+/* ===== 按鈕 ===== */
+button {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  background: #0F4C81;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #09375f;
+}
+
+/* ===== 輸入框 ===== */
+input {
+  padding: 10px;
+  width: 90%;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+
+/* ===== 提示訊息 ===== */
+#message {
+  margin-top: 10px;
+  color: #FFD1DC;
+  font-weight: bold;
+}
+
+/* ===== 圖片動畫 ===== */
+.photo {
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 15px;
+  animation: fadeIn 1.5s ease forwards;
+}
+
+.fade-in {
+  animation: fadeIn 2s ease forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ===== 倒數 ===== */
+.countdown {
+  font-size: 48px;
+  color: #0F4C81;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="game">
+  <h2 id="question"></h2>
+  <div id="options"></div>
+  <div id="message"></div>
+</div>
+
+<script>
+/* ===== ✨ 星星生成 ===== */
+setInterval(() => {
+  const sparkle = document.createElement("div");
+  sparkle.className = "sparkle";
+  sparkle.innerText = "✨";
+  sparkle.style.left = Math.random() * 100 + "vw";
+  sparkle.style.animationDuration = (3 + Math.random() * 4) + "s";
+  sparkle.style.fontSize = (14 + Math.random() * 14) + "px";
+  document.body.appendChild(sparkle);
+  setTimeout(() => sparkle.remove(), 7000);
+}, 250);
+
+let current = 0;
+
+const questions = [
+  {
+    type: "choice",
+    text: "第 1 題：我們第一次碰面時在電話亭KTV裡面，我一直說找不到誰的歌？",
+    options: ["五月天", "S.H.E", "蘇打綠", "飛輪海"],
+    answer: "蘇打綠"
+  },
+  {
+    type: "input",
+    text: "第 2 題：第二次碰面我們去 OO 街吃了蚵仔煎",
+    answer: "廣州"
+  },
+  {
+    type: "choice",
+    text: "第 3 題：第三次碰面我在 O 區地下街強迫跟你牽手",
+    options: ["Y", "Z", "K", "R"],
+    answer: "Y"
+  },
+  {
+    type: "input",
+    text: "第 4 題：第四次碰面我們一起去了 OO 電影院",
+    answer: "露天"
+  },
+  {
+    type: "input",
+    text: "第 5 題：在真正的結婚照出現之前，我們的女神是",
+    answer: "蕾潔"
+  }
+];
+
+function loadQuestion() {
+  const q = questions[current];
+  document.getElementById("question").innerText = q.text;
+  const optionsDiv = document.getElementById("options");
+  const msg = document.getElementById("message");
+  optionsDiv.innerHTML = "";
+  msg.innerText = "";
+
+  if (q.type === "choice") {
+    q.options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.innerText = opt;
+      btn.onclick = () => checkAnswer(opt);
+      optionsDiv.appendChild(btn);
+    });
+  } else {
+    const input = document.createElement("input");
+    input.placeholder = "輸入答案";
+    const btn = document.createElement("button");
+    btn.innerText = "確認";
+    btn.onclick = () => checkAnswer(input.value.trim());
+    optionsDiv.appendChild(input);
+    optionsDiv.appendChild(btn);
+  }
+}
+
+function checkAnswer(ans) {
+  const correct = questions[current].answer;
+  if (ans === correct) {
+    showPhoto();
+  } else {
+    document.getElementById("message").innerText = "不對喔～再想想 💭";
+  }
+}
+
+function showPhoto() {
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = `
+    <p>✨ 解鎖一張回憶 ✨</p>
+    <img src="photo${current + 1}.jpg" class="photo">
+    <button onclick="nextQuestion()">繼續</button>
+  `;
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    loadQuestion();
+  } else {
+    startCountdown();
+  }
+}
+
+function startCountdown() {
+  const game = document.getElementById("game");
+  let count = 3;
+  game.innerHTML = `<div class="countdown">${count}</div>`;
+
+  const timer = setInterval(() => {
+    count--;
+    if (count > 0) {
+      game.innerHTML = `<div class="countdown">${count}</div>`;
+    } else {
+      clearInterval(timer);
+      showEnding();
+    }
+  }, 1000);
+}
+
+function showEnding() {
+  const game = document.getElementById("game");
+  game.innerHTML = `
+    <h2 class="fade-in">🎉 生日快樂 🎉</h2>
+    <p class="fade-in">這次遊戲還很簡陋，明年會更好 ✨</p>
+    <video class="fade-in" width="100%" controls>
+      <source src="birthday.mp4" type="video/mp4">
+    </video>
+  `;
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
